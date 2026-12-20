@@ -1691,6 +1691,12 @@
                 const searchName = escapeHtml(extractQueryForSearch(item, kind));
                 const googleBtn = `<button onclick="searchGoogle('${searchName}')" title="Search on Google" class="p-1 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-300 transition shrink-0"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg></button>`;
 
+                const showBtn = isTvList
+                    ? `<button onclick="openShowModal(${index})" title="Show all episodes" class="p-1 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-300 transition shrink-0"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"></path></svg></button>`
+                    : (containerId === 'movie-container'
+                        ? `<button onclick="openTopMovieReleases(${index})" title="Show all releases of this movie" class="p-1 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-300 transition shrink-0"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"></path></svg></button>`
+                        : '');
+
                 card.innerHTML = `
                     <div class="flex ${poster ? 'items-start' : 'items-center'} gap-2 xl:gap-3">
                         ${poster}
