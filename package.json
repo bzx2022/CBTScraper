@@ -1,6 +1,6 @@
 {
   "name": "milkie-scraper-spa",
-  "version": "1.3.4",
+  "version": "1.3.5",
   "description": "Custom BitTorrent site scraper SPA for milkie.cc",
   "main": "server.js",
   "scripts": {

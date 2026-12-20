@@ -1872,8 +1872,6 @@
 
         function extractQueryForSearch(item, kind) {
             if (kind === 'tv') {
-                const p = parseSeriesName(item.title);
-                if (p) return p;
                 const r = parseRelease(item.title);
                 return r ? r.displayName : item.title;
             } else {
