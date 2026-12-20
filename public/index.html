@@ -1688,11 +1688,8 @@
                     ? `<button onclick="addToWatchlist(${index})" title="Add to watchlist" class="px-2 py-1 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-300 transition shrink-0 text-xs font-bold">+</button>`
                     : '';
 
-                const showBtn = isTvList
-                    ? `<button onclick="openShowModal(${index})" title="Show all episodes" class="p-1 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-300 transition shrink-0"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"></path></svg></button>`
-                    : (containerId === 'movie-container'
-                        ? `<button onclick="openTopMovieReleases(${index})" title="Show all releases of this movie" class="p-1 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-300 transition shrink-0"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"></path></svg></button>`
-                        : '');
+                const searchName = escapeHtml(extractQueryForSearch(item, kind));
+                const googleBtn = `<button onclick="searchGoogle('${searchName}')" title="Search on Google" class="p-1 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-300 transition shrink-0"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg></button>`;
 
                 card.innerHTML = `
                     <div class="flex ${poster ? 'items-start' : 'items-center'} gap-2 xl:gap-3">
@@ -1711,6 +1708,7 @@
                             <span class="text-zinc-600">|</span><span class="text-zinc-500">${item.size}</span>
                             <span class="text-zinc-600 hidden 2xl:inline">|</span><span class="text-zinc-500 hidden 2xl:inline" title="${item.createdAt}">${item.createdAt}</span>
                         </span>
+                        ${googleBtn}
                         ${showBtn}
                         ${addBtn}
                         ${item.downloadUrl ? `<a href="${item.downloadUrl}" ${downloadAttrs(item, kind)} title="Download .torrent" class="px-3 py-1.5 rounded-md bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-medium transition shrink-0 flex items-center gap-1.5"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 3v12m0 0l-4-4m4 4l4-4"></path></svg><span>Download</span></a>` : ''}
@@ -1811,9 +1809,8 @@
                 const addBtn = kind === 'tv'
                     ? `<button onclick="addGroupToWatchlist(${index})" title="Add to watchlist" class="px-2 py-1 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-300 transition shrink-0 text-xs font-bold">+</button>`
                     : '';
-                const listBtn = kind === 'tv'
-                    ? `<button onclick="openGroupShowEpisodes(${index})" title="Show all episodes" class="p-1 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-300 transition shrink-0"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"></path></svg></button>`
-                    : `<button onclick="openGroupMovieReleases(${index})" title="Show all releases of this movie" class="p-1 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-300 transition shrink-0"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"></path></svg></button>`;
+                const groupSearchName = escapeHtml(group.title + (group.year ? ` ${group.year}` : ''));
+                const groupGoogleBtn = `<button onclick="searchGoogle('${groupSearchName}')" title="Search on Google" class="p-1 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-300 transition shrink-0"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg></button>`;
 
                 card.innerHTML = `
                     <div class="flex ${poster ? 'items-start' : 'items-center'} gap-2 xl:gap-3">
@@ -1830,6 +1827,7 @@
                         <span class="hidden xl:inline-flex items-center gap-2 xl:gap-3 shrink-0">
                             <span class="text-zinc-600">|</span><span class="text-zinc-500">${group.best.size}</span>
                         </span>
+                        ${groupGoogleBtn}
                         ${listBtn}
                         ${addBtn}
                         <button type="button" onclick="openGroupDownloadModal('${kind}', ${index})" title="Choose an episode/resolution or download all" class="px-3 py-1.5 rounded-md bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-medium transition shrink-0 flex items-center gap-1.5"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 3v12m0 0l-4-4m4 4l4-4"></path></svg><span>Download</span></button>
@@ -1855,9 +1853,21 @@
             if (group) openEpisodesFor(group.best.title);
         }
 
-        function openGroupMovieReleases(index) {
-            const group = lastMovieGroups[index];
-            if (group) openMovieReleasesFor(group.best);
+        function searchGoogle(query) {
+            if (!query) return;
+            window.open(`https://www.google.com/search?q=${encodeURIComponent(query)}`, '_blank');
+        }
+
+        function extractQueryForSearch(item, kind) {
+            if (kind === 'tv') {
+                const p = parseSeriesName(item.title);
+                if (p) return p;
+                const r = parseRelease(item.title);
+                return r ? r.displayName : item.title;
+            } else {
+                const m = parseMovieTitle(item.title);
+                return m ? `${m.query}${m.year ? ` ${m.year}` : ''}` : item.title;
+            }
         }
 
         // Highlight is active only if the episode was detected in the last 3 days.
